@@ -12,13 +12,17 @@ namespace OrbColors
     {
         public static void Postfix()
         {
-            if(NetworkClient.active)
+            if (NetworkClient.active)
             {
                 Plugin.InitConfig();
                 Plugin.AddSettings();
-                CodeTalkerNetwork.SendNetworkPacket(new PlayerJoinPacket());
 
-                Plugin.SetOfflineOrbColor();
+                if (!AtlyssNetworkManager._current._soloMode)
+                { 
+                    CodeTalkerNetwork.SendNetworkPacket(new PlayerJoinPacket(), default);
+                }
+
+                Plugin.SetOfflineColors();
             }
         }
     }
@@ -33,8 +37,9 @@ namespace OrbColors
             {
                 //Plugin.Logger.LogMessage("Sending packet due to config being saved.");
                 Plugin.SendOrbColorPacket();
+                Plugin.SendPrismColorPacket();
 
-                Plugin.SetOfflineOrbColor();
+                Plugin.SetOfflineColors();
             }
 
             return true;
@@ -48,12 +53,14 @@ namespace OrbColors
         {
             // Clear my orb color between sessions
             Plugin._color = [];
+            Plugin._prismColor = [];
 
-            // Clear the cache of steamIDs and orb colors between sessions.
+            // Clear the cache of steamIDs and colors between sessions.
             Plugin._playerOrbColors = [];
+            Plugin._playerPrismColors = [];
 
             // Clear the OrbColors settings off the mod tab. They will be applied again later once the new character is chosen.
-            foreach(BaseAtlyssElement element in Plugin._settingsElements)
+            foreach (BaseAtlyssElement element in Plugin._settingsElements)
             {
                 Settings.ModTab.ContentElements.Remove(element);
                 element.Root.gameObject.SetActive(false);
