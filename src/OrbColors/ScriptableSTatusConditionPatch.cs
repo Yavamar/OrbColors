@@ -8,7 +8,7 @@ using UnityEngine;
 namespace OrbColors
 {
     [HarmonyPatch(typeof(ScriptableStatusCondition), "Init_ConditionEffect")]
-    internal class ConditionObjectPatch
+    internal class ScriptableSTatusConditionPatch
     {
         public static bool Prefix(ScriptableStatusCondition __instance, StatusEntity _targetEntity)
         {
